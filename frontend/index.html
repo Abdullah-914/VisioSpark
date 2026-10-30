@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><title>VisioSpark</title></head>
+<body style="font-family:sans-serif;max-width:500px;margin:40px auto">
+<h2>VisioSpark Registration</h2>
+<input id="n" placeholder="Name"><br><br>
+<input id="e" placeholder="Email"><br><br>
+<select id="ev"><option>Hackathon</option><option>Poster Competition</option><option>Web Dev</option></select><br><br>
+<button onclick="reg()">Register</button>
+<h3>Registrations</h3><ul id="l"></ul>
+<script>
+async function load(){const r=await fetch('/api/registrations');const d=await r.json();
+document.getElementById('l').innerHTML=d.map(x=>`<li>${x.name} - ${x.event}</li>`).join('');}
+async function reg(){await fetch('/api/register',{method:'POST',headers:{'Content-Type':'application/json'},
+body:JSON.stringify({name:n.value,email:e.value,event:ev.value})});load();}
+load();
+</script></body></html>
