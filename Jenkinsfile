@@ -34,6 +34,11 @@ pipeline {
         sh 'kubectl rollout status deployment/frontend --timeout=120s'
       }
     }
+    stage('Selenium Test') {
+      steps {
+        sh 'BASE_URL=http://$(minikube ip):30080 python3 tests/selenium_test.py'
+      }
+    }
     stage('Verify') {
       steps { sh 'kubectl get pods,svc' }
     }
