@@ -12,6 +12,13 @@ pipeline {
         sh 'docker build -t visio-frontend:$TAG frontend'
       }
     }
+    stage('Trivy Scan') {
+      steps {
+        sh 'trivy image --scanners vuln --severity HIGH,CRITICAL --no-progress --exit-code 0 -o trivy-backend.txt visio-backend:$TAG'
+        sh 'trivy image --scanners vuln --severity HIGH,CRITICAL --no-progress --exit-code 0 -o trivy-frontend.txt visio-frontend:$TAG'
+        sh 'grep -h "Total" trivy-backend.txt trivy-frontend.txt || true'
+      }
+    }
     stage('Load to Minikube') {
       steps {
         sh 'minikube image load visio-backend:$TAG'
@@ -30,5 +37,8 @@ pipeline {
     stage('Verify') {
       steps { sh 'kubectl get pods,svc' }
     }
+  }
+  post {
+    always { archiveArtifacts artifacts: 'trivy-*.txt', allowEmptyArchive: true }
   }
 }
